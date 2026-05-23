@@ -18,7 +18,7 @@ import (
 func fetchMarkets() ([]types.Market, error) {
 	backendURL := os.Getenv("BACKEND_URL")
 	if backendURL == "" {
-		backendURL = "https://backend-production-ca5ac.up.railway.app"
+		backendURL = "http://localhost:3000"
 	}
 
 	endpoint := fmt.Sprintf("%s/markets", backendURL)
