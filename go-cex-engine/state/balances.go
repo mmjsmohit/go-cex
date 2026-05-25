@@ -58,6 +58,27 @@ func (bm *BalanceManager) ensureAssetExists(userId string, assetId string) *Asse
 	return assetBal
 }
 
+func (bm *BalanceManager) AddBalance(update *types.BalanceUpdate) error {
+	bm.mu.Lock()
+	defer bm.mu.Unlock()
+	assetBal := bm.ensureAssetExists(update.UserId, update.AssetId)
+	assetBal.Amount += update.AssetAmount
+
+	return nil
+}
+
+func (bm *BalanceManager) GetBalance(userId string) (map[string]*AssetBalance, error) {
+	bm.mu.RLock()
+	defer bm.mu.RUnlock()
+
+	userBal := bm.balances[userId]
+	if userBal == nil {
+		return nil, fmt.Errorf("User does not exist in the balance record")
+	}
+
+	return userBal, nil
+}
+
 func (bm *BalanceManager) LockBalances(userId string, assetId string, amountToLock float64) error {
 	bm.mu.Lock()
 	defer bm.mu.Unlock()
@@ -68,8 +89,25 @@ func (bm *BalanceManager) LockBalances(userId string, assetId string, amountToLo
 		return fmt.Errorf("User does not exist in the balance record")
 	}
 
+	fmt.Printf("Trying to lock the asset with id: %s from the user %s", assetId, userId)
 	// Check if the user has mentioned assets in the balances map
 	userAssetBalance, ok := userBalances[assetId]
+
+	// Iterate over the outer map
+	for outerKey, innerMap := range bm.balances {
+		fmt.Printf("Owner: %s\n", outerKey)
+
+		// Iterate over the inner map
+		for innerKey, assetPtr := range innerMap {
+			if assetPtr != nil {
+				// Use %+v or %#v to print struct fields with values
+				fmt.Printf("  - Wallet: %s | Asset: %+v\n", innerKey, assetPtr)
+			} else {
+				fmt.Printf("  - Wallet: %s | Asset: <nil>\n", innerKey)
+			}
+		}
+	}
+
 	if !ok {
 		return fmt.Errorf("User does not have a record of given asset in Balances")
 	}

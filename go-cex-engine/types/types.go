@@ -60,6 +60,13 @@ type Order struct {
 	Fills     []Fill    `json:"fills"`
 }
 
+type BalanceUpdate struct {
+	BalanceId   string  `json:"balanceId"`
+	UserId      string  `json:"userId"`
+	AssetId     string  `json:"assetId"`
+	AssetAmount float64 `json:"assetAmount"`
+}
+
 type AssetOrderBook struct {
 	Bids            []Order `json:"bids"`
 	Asks            []Order `json:"asks"`

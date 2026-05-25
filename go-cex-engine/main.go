@@ -69,10 +69,12 @@ func main() {
 	balances := state.NewBalanceManager()
 
 	for _, market := range markets {
-		worker := engine.NewMarketWorker(market.ID, balances, subscriberClient)
-
+		worker := engine.NewMarketWorker(market.ID, market.Name, balances, subscriberClient)
 		go worker.Start(ctx)
 	}
+
+	balanceWorker := engine.NewBalanceWorker("", "", balances, subscriberClient)
+	go balanceWorker.Start(ctx)
 
 	select {}
 
